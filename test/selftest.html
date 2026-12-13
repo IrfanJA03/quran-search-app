@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Quran Search — Self-Test</title>
+</head>
+<body>
+  <h1>Quran Search Self-Test</h1>
+  <pre id="output"></pre>
+  <script src="../js/quran-data.js"></script>
+  <script src="../js/search.js"></script>
+  <script>
+  (function () {
+    var out = [];
+    var failures = 0;
+
+    function check(name, cond, detail) {
+      if (cond) {
+        out.push("PASS  " + name);
+      } else {
+        failures++;
+        out.push("FAIL  " + name + (detail ? "  [" + detail + "]" : ""));
+      }
+    }
+
+    if (!window.QURAN_DATA || !window.QuranSearch) {
+      document.getElementById("output").textContent = "FAIL  scripts failed to load";
+      return;
+    }
+
+    var verses = window.QuranSearch.buildIndex(window.QURAN_DATA);
+
+    function count(q) { return window.QuranSearch.searchVerses(verses, q).length; }
+
+    // --- dataset integrity ---
+    check("dataset has 114 surahs", window.QURAN_DATA.surahs.length === 114,
+          "got " + window.QURAN_DATA.surahs.length);
+    check("dataset has 6236 verses", verses.length === 6236, "got " + verses.length);
+    var allFilled = verses.every(function (v) {
+      return v.arabic.length > 0 && v.english.length > 0 &&
+             v.arabicNorm.length > 0 && v.englishNorm.length > 0;
+    });
+    check("every verse has Arabic + English text", allFilled);
+
+    // --- Arabic normalization unit checks ---
+    check("normalize wasla-allah -> plain allah",
+          window.QuranSearch.normalizeArabic("\u0671\u0644\u0644\u0651\u0670\u0647\u064f") === "\u0627\u0644\u0644\u0647");
+    check("normalize diacritics stripped",
+          window.QuranSearch.normalizeArabic("\u0627\u0644\u0644\u0651\u064e\u0647\u064f") === "\u0627\u0644\u0644\u0647");
+    check("normalize hamza -> alef (al-akhirah case)",
+          window.QuranSearch.normalizeArabic("\u0671\u0644\u0652\u0621\u064e\u0627\u062e\u0650\u0631\u064e\u0629") ===
+          "\u0627\u0644\u0627\u0627\u062e\u0631\u0647");
+    check("normalize yeh-hamza -> yeh (awla'ik case)",
+          window.QuranSearch.normalizeArabic("\u0623\u064f\u0648\u06df\u0644\u064e\u0670\u0653\u0626\u0650\u0643") ===
+          "\u0627\u0648\u0644\u064a\u0643");
+    check("normalize teh marbuta -> heh",
+          window.QuranSearch.normalizeArabic("\u0627\u062e\u0650\u0631\u064e\u0629") === "\u0627\u062e\u0631\u0647");
+    check("normalize alef maksura -> yeh",
+          window.QuranSearch.normalizeArabic("\u0645\u0648\u0633\u0649") === "\u0645\u0648\u0633\u064a");
+
+    // --- English normalization unit checks ---
+    check("english lowercase + punctuation stripped",
+          window.QuranSearch.normalizeEnglish("  ALLAH'S,  merciful!  ").indexOf("allahs") !== -1 &&
+          window.QuranSearch.normalizeEnglish("  ALLAH'S,  merciful!  ").indexOf("merciful") !== -1);
+    check("english apostrophe removed (dont)",
+          window.QuranSearch.normalizeEnglish("don't") === "dont");
+
+    // --- search behaviour ---
+    check("english 'mercy' finds > 100 verses", count("mercy") > 100, "got " + count("mercy"));
+    check("english 'light' finds > 10 verses", count("light") > 10, "got " + count("light"));
+    check("english 'patience' finds > 5 verses", count("patience") > 5, "got " + count("patience"));
+    check("english case-insensitive", count("MERCY") === count("mercy"));
+    check("arabic rahma finds > 50 verses", count("\u0631\u062d\u0645\u0629") > 50, "got " + count("\u0631\u062d\u0645\u0629"));
+    check("arabic nur finds > 10 verses", count("\u0646\u0648\u0631") > 10, "got " + count("\u0646\u0648\u0631"));
+    check("arabic sabr finds > 10 verses", count("\u0635\u0628\u0631") > 10, "got " + count("\u0635\u0628\u0631"));
+    check("arabic allah finds > 1000 verses", count("\u0627\u0644\u0644\u0647") > 1000, "got " + count("\u0627\u0644\u0644\u0647"));
+    check("arabic diacritic-insensitive",
+          count("\u0627\u0644\u0644\u0651\u064e\u0647\u064f") === count("\u0627\u0644\u0644\u0647"));
+    check("arabic hamza-variant match (akhirah)",
+          count("\u0622\u062e\u0631\u0629") === count("\u0627\u062e\u0631\u0629") && count("\u0627\u062e\u0631\u0629") > 0);
+    check("arabic ar-rahman finds > 30 verses", count("\u0627\u0644\u0631\u062d\u0645\u0646") > 30,
+          "got " + count("\u0627\u0644\u0631\u062d\u0645\u0646"));
+    check("arabic awla'ik finds > 10 verses", count("\u0627\u0648\u0644\u0626\u0643") > 10,
+          "got " + count("\u0627\u0648\u0644\u0626\u0643"));
+    check("arabic root rahim finds > 100 verses", count("\u0631\u062d\u0645") > 100, "got " + count("\u0631\u062d\u0645"));
+    check("mixed query works (no crash)", count("\u0627\u0644\u0644\u0647 mercy") >= 0);
+    check("empty query returns nothing", count("") === 0 && count("   ") === 0);
+
+    // --- phrase (multi-word) matching: words must occur together, in order ---
+    var phraseQ = "\u0642\u0644 \u0647\u0648 \u0627\u0644\u0644\u0647 \u0623\u062d\u062f"; // qul huwa allahu ahad
+    var phraseResults = window.QuranSearch.searchVerses(verses, phraseQ);
+    var has1121 = phraseResults.some(function (r) { return r.surah === 112 && r.ayah === 1; });
+    var has9127 = phraseResults.some(function (r) { return r.surah === 9 && r.ayah === 127; });
+    check("phrase query finds 112:1", has1121, "results=" + phraseResults.length);
+    check("phrase query excludes scattered-word verse 9:127", !has9127,
+          "results=" + phraseResults.length);
+    check("phrase query returns few verses", phraseResults.length >= 1 && phraseResults.length <= 3,
+          "got " + phraseResults.length);
+    check("english contiguous phrase found", count("lord of the worlds") > 0,
+          "got " + count("lord of the worlds"));
+    check("scattered english words do not match", count("praise worlds") === 0,
+          "got " + count("praise worlds"));
+    check("single english word still matches anywhere", count("worlds") > count("lord of the worlds"));
+
+    // --- tokenization ---
+    var toks = window.QuranSearch.tokenizeQuery("  \u0627\u0644\u0644\u0647   mercy  ");
+    check("tokenize splits + normalizes", toks.length === 2 &&
+          toks[0] === "\u0627\u0644\u0644\u0647" && toks[1] === "mercy");
+
+    // --- highlighting ---
+    var mercyResults = window.QuranSearch.searchVerses(verses, "mercy");
+    var v = mercyResults[0];
+    var tokens = window.QuranSearch.tokenizeQuery("mercy");
+    var html = window.QuranSearch.highlight(v.english, v.englishNorm, v.englishMap, tokens);
+    check("highlight wraps matches in <mark>", html.indexOf("<mark>") !== -1);
+    var stripped = html.replace(/<[^>]*>/g, "");
+    var unescaped = stripped
+      .replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+      .replace(/&quot;/g, "\"").replace(/&amp;/g, "&");
+    check("highlight preserves text content", unescaped === v.english);
+    var allahResults = window.QuranSearch.searchVerses(verses, "\u0627\u0644\u0644\u0647");
+    var av = allahResults[0];
+    var aTokens = window.QuranSearch.tokenizeQuery("\u0627\u0644\u0644\u0647");
+    var aHtml = window.QuranSearch.highlight(av.arabic, av.arabicNorm, av.arabicMap, aTokens);
+    check("arabic highlight wraps matches in <mark>", aHtml.indexOf("<mark>") !== -1);
+    check("escapeHtml is safe", window.QuranSearch.escapeHtml("<b>&\"") === "&lt;b&gt;&amp;&quot;");
+
+    out.push("");
+    out.push(failures === 0 ? "ALL TESTS PASSED" : failures + " TEST(S) FAILED");
+    document.getElementById("output").textContent = out.join("\n");
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><link rel="stylesheet" href="../css/style.css"></head>
+<body>
+  <input id="search-input">
+  <button id="clear-btn" hidden></button>
+  <button id="mic-btn" hidden aria-pressed="false"></button>
+  <p id="status"></p>
+  <p id="hint" hidden></p>
+  <p id="stats"></p>
+  <section id="results"></section>
+  <button id="load-more" hidden></button>
+
+  <script>
+    // Fake SpeechRecognition so the voice pipeline can be tested without a mic.
+    window.__fakeRecognitions = [];
+    window.SpeechRecognition = function () {
+      this.lang = "";
+      this.continuous = false;
+      this.interimResults = false;
+      this.maxAlternatives = 1;
+      this.onresult = null;
+      this.onerror = null;
+      this.onend = null;
+      this.startCount = 0;
+      window.__fakeRecognitions.push(this);
+    };
+    window.SpeechRecognition.prototype.start = function () { this.startCount++; };
+    window.SpeechRecognition.prototype.stop = function () { if (this.onend) this.onend(); };
+  </script>
+  <script src="../js/quran-data.js"></script>
+  <script src="../js/search.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    var out = [];
+    var failures = 0;
+    function check(name, cond, detail) {
+      if (cond) out.push("PASS  " + name);
+      else { failures++; out.push("FAIL  " + name + (detail ? "  [" + detail + "]" : "")); }
+    }
+
+    var mic = document.getElementById("mic-btn");
+    check("mic button visible (SpeechRecognition supported)", !mic.hidden);
+
+    // Tashkeel-laden Uthmani-style transcript of 112:1:
+    // "قُلْ هُوَ ٱللَّهُ أَحَدٌ" with full harakat.
+    var transcript = "\u0642\u0652\u0644 \u0647\u064f\u0648\u064e \u0671\u0644\u0644\u0651\u064f\u0647 \u0623\u062d\u062f\u064c";
+    // Expected after normalization: "قل هو الله أحد"
+    var expected = "\u0642\u0644 \u0647\u0648 \u0627\u0644\u0644\u0647 \u0627\u062d\u062f";
+
+    mic.click();
+    var rec = window.__fakeRecognitions[0];
+    check("recognition started", rec && rec.startCount === 1);
+    check("pulse/listening class applied", mic.classList.contains("listening"));
+
+    rec.onresult({
+      resultIndex: 0,
+      results: [{ 0: { transcript: transcript }, length: 1 }]
+    });
+
+    setTimeout(function () {
+      var inputVal = document.getElementById("search-input").value;
+      check("voice text normalized in search box", inputVal === expected,
+            "got " + JSON.stringify(inputVal));
+      var cards = document.querySelectorAll(".verse-card").length;
+      check("voice search rendered 1 card", cards === 1, "got " + cards);
+      var status = document.getElementById("status").textContent;
+      check("status reports 1 verse", status.indexOf("1 verse found") !== -1, "got " + status);
+      check("status has no timing text", status.indexOf("ms") === -1 && status.indexOf("0.0") === -1);
+
+      // Toggle off: clicking the mic while listening stops recognition.
+      mic.click();
+      check("listening class removed on stop", !mic.classList.contains("listening"));
+
+      out.push("");
+      out.push(failures === 0 ? "ALL VOICE TESTS PASSED" : failures + " VOICE TEST(S) FAILED");
+      var pre = document.createElement("pre");
+      pre.id = "voiceresult";
+      pre.textContent = out.join("\n");
+      document.body.appendChild(pre);
+    }, 800);
+  </script>
+</body>
+</html>

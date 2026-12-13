@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نور · Search the Holy Quran</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="ornament" aria-hidden="true">﴾ &#10022; ﴿</div>
+    <h1>Search the Holy Quran</h1>
+    <p class="subtitle" lang="ar" dir="rtl">ابحث في القرآن الكريم</p>
+    <p class="stats" id="stats"></p>
+  </header>
+
+  <main>
+    <section class="search-panel">
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"></circle>
+          <line x1="15.5" y1="15.5" x2="21" y2="21"></line>
+        </svg>
+        <input id="search-input" type="search" autocomplete="off" spellcheck="false"
+               aria-label="Search the Quran"
+               placeholder="Type words in Arabic or English — e.g. رحمة، sabr، light">
+        <button id="mic-btn" class="mic-btn" hidden title="Search by voice (Arabic)" aria-label="Search by voice (Arabic)" aria-pressed="false">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <button id="clear-btn" class="clear-btn" hidden title="Clear search" aria-label="Clear search">&#10005;</button>
+      </div>
+
+      <div class="chips">
+        <button class="chip" data-query="رحمة">رحمة &middot; mercy</button>
+        <button class="chip" data-query="صبر">صبر &middot; patience</button>
+        <button class="chip" data-query="نور">نور &middot; light</button>
+        <button class="chip" data-query="mercy">mercy</button>
+        <button class="chip" data-query="patience">patience</button>
+        <button class="chip" data-query="light">light</button>
+      </div>
+
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+      <p id="hint" class="hint">
+        Single words match anywhere in a verse. Multi-word searches must appear
+        together, in order, as a phrase — the same words scattered in different
+        places will not match. Search ignores Arabic diacritics and English
+        capitalization/punctuation, and highlights your terms.
+        Press <kbd>/</kbd> to jump to the search box, <kbd>Esc</kbd> to clear it.
+      </p>
+    </section>
+
+    <section id="results" class="results" aria-label="Search results"></section>
+    <button id="load-more" class="load-more" hidden></button>
+  </main>
+
+  <footer class="site-footer">
+    <p class="attribution">
+      <span>Arabic Quran text: Uthmani script, King Fahd Complex for the Printing of the Quran &mdash; the Quran text is in the public domain.</span>
+      <span>English translation: Sahih International.</span>
+      <span>Data: <a href="https://api.alquran.cloud" rel="noopener">AlQuran Open API</a> (api.alquran.cloud).</span>
+      <span class="disclaimer">An unofficial search tool &mdash; not an official or authoritative publication. The Quran and its translations belong to their respective owners and are shown here for guidance only.</span>
+    </p>
+  </footer>
+
+  <script src="js/quran-data.js"></script>
+  <script src="js/search.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,276 @@
+/* =========================================================
+   نور — Quran search app theme
+   Dark "night" palette with cream text and gold accents.
+   ========================================================= */
+
+:root {
+  --bg: #0f141b;
+  --glow: rgba(201, 168, 106, 0.10);
+  --panel: #1a2230;
+  --panel-2: #212b3b;
+  --border: rgba(201, 168, 106, 0.22);
+  --cream: #f2e9d8;
+  --cream-dim: #cfc6b6;
+  --muted: #8f99a8;
+  --gold: #c9a86a;
+  --gold-bright: #e3c37f;
+  --mark-bg: rgba(201, 168, 106, 0.28);
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; }
+
+body {
+  background-color: var(--bg);
+  background-image: radial-gradient(1100px 520px at 50% -140px, var(--glow), transparent 72%);
+  background-repeat: no-repeat;
+  color: var(--cream);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- header ---------- */
+.site-header { text-align: center; padding: 44px 16px 6px; }
+
+.ornament {
+  color: var(--gold);
+  font-size: 1.35rem;
+  letter-spacing: 8px;
+  margin-bottom: 12px;
+}
+
+.site-header h1 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 600;
+  font-size: clamp(1.6rem, 4vw, 2.3rem);
+  margin: 0 0 8px;
+}
+
+.subtitle {
+  color: var(--gold);
+  font-size: 1.1rem;
+  margin: 0 0 6px;
+}
+
+.stats { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+
+/* ---------- layout ---------- */
+main { width: min(880px, 92vw); margin: 0 auto; flex: 1; }
+
+/* ---------- search panel ---------- */
+.search-panel { margin: 28px auto 8px; }
+
+.search-box {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 13px 16px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.search-box:focus-within { border-color: var(--gold); }
+
+.search-icon { width: 20px; height: 20px; color: var(--gold); flex: none; }
+
+#search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--cream);
+  font-size: 1.05rem;
+  min-width: 0;
+}
+
+#search-input::placeholder { color: var(--muted); }
+
+/* hide the native clear button of type=search in some browsers */
+#search-input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+.clear-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 9px;
+  border-radius: 8px;
+}
+
+.clear-btn:hover { color: var(--cream); background: var(--panel-2); }
+
+/* ---------- example chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0 4px;
+  justify-content: center;
+}
+
+.chip {
+  background: var(--panel);
+  color: var(--cream-dim);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.chip:hover { border-color: var(--gold); color: var(--gold-bright); }
+
+/* ---------- status & hint ---------- */
+.status { color: var(--gold-bright); font-size: 0.9rem; margin: 12px 2px 0; min-height: 1.3em; }
+
+.hint { color: var(--muted); font-size: 0.85rem; margin: 8px 2px 0; line-height: 1.6; }
+
+kbd {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 1px 6px;
+  font-size: 0.8em;
+}
+
+/* ---------- result cards ---------- */
+.results { display: flex; flex-direction: column; gap: 14px; margin: 18px 0; }
+
+.verse-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.verse-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ayah-badge {
+  background: rgba(201, 168, 106, 0.14);
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.surah-names { color: var(--muted); font-size: 0.88rem; }
+.surah-ar { color: var(--gold); font-size: 1rem; }
+
+.arabic {
+  direction: rtl;
+  text-align: right;
+  font-size: 1.45rem;
+  line-height: 2.05;
+  font-family: "Amiri", "Scheherazade New", "Noto Naskh Arabic",
+               "Traditional Arabic", Georgia, serif;
+  margin: 0 0 10px;
+  color: var(--cream);
+}
+
+.english { margin: 0; line-height: 1.65; color: var(--cream-dim); font-size: 0.98rem; }
+
+mark {
+  background: var(--mark-bg);
+  color: var(--gold-bright);
+  border-radius: 4px;
+  padding: 0 3px;
+}
+
+/* ---------- load more ---------- */
+.load-more {
+  display: block;
+  margin: 6px auto 34px;
+  background: transparent;
+  border: 1px solid var(--gold);
+  color: var(--gold-bright);
+  border-radius: 999px;
+  padding: 10px 22px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+
+.load-more:hover { background: rgba(201, 168, 106, 0.12); }
+
+/* Author display rules override the UA [hidden] rule, so hidden buttons
+   must be explicitly hidden - otherwise a stale/empty pill stays visible. */
+.load-more[hidden],
+.mic-btn[hidden] {
+  display: none;
+}
+
+/* ---------- voice / microphone button ---------- */
+.mic-btn {
+  background: transparent;
+  border: none;
+  color: var(--gold);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mic-btn:hover { background: var(--panel-2); }
+
+.mic-btn:disabled { opacity: 0.4; cursor: default; }
+.mic-btn:disabled:hover { background: transparent; }
+
+.mic-btn svg { width: 22px; height: 22px; }
+
+/* Pulsing ring while actively listening. */
+.mic-btn.listening {
+  color: #e06552;
+  animation: mic-pulse 1.3s ease-out infinite;
+}
+
+@keyframes mic-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(224, 101, 82, 0.45); }
+  70%  { box-shadow: 0 0 0 14px rgba(224, 101, 82, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(224, 101, 82, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-btn.listening { animation: none; }
+}
+
+/* ---------- footer ---------- */
+.site-footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.78rem;
+  padding: 26px 16px 34px;
+  margin-top: 20px;
+  border-top: 1px solid rgba(201, 168, 106, 0.10);
+}
+
+.site-footer p { margin: 0; }
+
+@media (max-width: 560px) {
+  .arabic { font-size: 1.25rem; }
+  .verse-card { padding: 14px 16px; }
+}
+
+/* ---------- footer attribution ---------- */
+.site-footer .attribution span { display: block; margin: 3px 0; line-height: 1.5; }
+.site-footer a { color: var(--gold); text-decoration: none; }
+.site-footer a:hover { color: var(--gold-bright); text-decoration: underline; }
+.site-footer .disclaimer { margin-top: 10px; opacity: 0.85; }
